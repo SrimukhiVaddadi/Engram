@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MemoryOS — Study System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Epilogue:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #0c0d11;
+  --bg2:   #111318;
+  --bg3:   #16181f;
+  --card:  #1b1d26;
+  --card2: #20222e;
+  --border:#ffffff0d;
+  --border2:#ffffff1a;
+  --lime:  #c6ff00;
+  --lime2: #a3d400;
+  --lime-dim: #c6ff0018;
+  --red:   #ff4b4b;
+  --amber: #ffb340;
+  --teal:  #00d4aa;
+  --blue:  #4f9eff;
+  --text:  #edeae0;
+  --muted: #7a7d8c;
+  --muted2:#4a4c58;
+  --syne:  'Syne', sans-serif;
+  --body:  'Epilogue', sans-serif;
+  --mono:  'JetBrains Mono', monospace;
+  --r:     10px;
+  --r2:    16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--body);
+  font-size:14px;
+  line-height:1.6;
+  display:flex;
+  height:100vh;
+}
+
+/* ─── SIDEBAR ─────────────────────────────── */
+.sidebar{
+  width:220px;
+  min-width:220px;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  padding:0;
+  overflow:hidden;
+}
+.logo{
+  padding:24px 20px 20px;
+  border-bottom:1px solid var(--border);
+}
+.logo-mark{
+  font-family:var(--syne);
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:-0.5px;
+  color:var(--text);
+}
+.logo-mark span{color:var(--lime);}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:2px;font-family:var(--mono);}
+
+.nav{padding:16px 10px;flex:1;overflow-y:auto;}
+.nav-section{font-size:10px;font-weight:600;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;padding:4px 10px;margin-bottom:4px;margin-top:12px;}
+.nav-section:first-child{margin-top:0;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:8px;
+  cursor:pointer;
+  color:var(--muted);
+  font-family:var(--body);font-size:13px;font-weight:500;
+  transition:all .15s;
+  position:relative;
+}
+.nav-item:hover{color:var(--text);background:var(--bg3);}
+.nav-item.active{color:var(--lime);background:var(--lime-dim);}
+.nav-item.active::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3px;height:60%;background:var(--lime);border-radius:0 2px 2px 0;
+}
+.nav-icon{font-size:15px;width:18px;text-align:center;}
+.nav-badge{
+  margin-left:auto;font-size:10px;font-weight:600;font-family:var(--mono);
+  background:var(--lime);color:#0c0d11;
+  padding:1px 6px;border-radius:20px;min-width:18px;text-align:center;
+}
+.nav-badge.red{background:var(--red);color:#fff;}
+
+.sidebar-footer{
+  padding:14px 16px;
+  border-top:1px solid var(--border);
+  font-size:11px;color:var(--muted);
+  font-family:var(--mono);
+}
+.streak-pill{
+  display:flex;align-items:center;gap:6px;
+  background:var(--lime-dim);border:1px solid rgba(198,255,0,.15);
+  border-radius:20px;padding:4px 10px;
+  font-size:12px;font-weight:600;color:var(--lime);
+  margin-bottom:8px;width:fit-content;
+}
+
+/* ─── MAIN ─────────────────────────────── */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.topbar{
+  height:56px;min-height:56px;
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 28px;
+  gap:16px;
+}
+.topbar-title{font-family:var(--syne);font-size:16px;font-weight:700;flex:1;}
+.topbar-meta{font-size:12px;color:var(--muted);font-family:var(--mono);}
+
+.content{flex:1;overflow-y:auto;padding:28px;}
+.content::-webkit-scrollbar{width:4px;}
+.content::-webkit-scrollbar-thumb{background:var(--card2);border-radius:2px;}
+
+/* ─── VIEWS ─────────────────────────────── */
+.view{display:none;}
+.view.active{display:block;}
+
+/* ─── STAT GRID ─────────────────────────── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:28px;}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:18px 20px;
+}
+.stat-card.accent{border-color:rgba(198,255,0,.2);background:linear-gradient(135deg,var(--lime-dim),transparent);}
+.stat-label{font-size:11px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;}
+.stat-val{font-size:28px;font-weight:700;font-family:var(--syne);letter-spacing:-1px;}
+.stat-val.lime{color:var(--lime);}
+.stat-val.red{color:var(--red);}
+.stat-val.amber{color:var(--amber);}
+.stat-val.teal{color:var(--teal);}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px;font-family:var(--mono);}
+
+/* ─── SECTION HEADER ─────────────────────── */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sec-title{font-family:var(--syne);font-size:16px;font-weight:700;}
+.sec-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+
+/* ─── BTN ─────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--body);font-size:13px;font-weight:600;
+  padding:8px 16px;border-radius:var(--r);
+  cursor:pointer;border:none;transition:all .15s;
+}
+.btn-lime{background:var(--lime);color:#0c0d11;}
+.btn-lime:hover{background:var(--lime2);}
+.btn-outline{background:none;border:1px solid var(--border2);color:var(--text);}
+.btn-outline:hover{border-color:var(--muted);background:var(--card);}
+.btn-ghost{background:none;border:none;color:var(--muted);padding:6px 10px;}
+.btn-ghost:hover{color:var(--text);}
+.btn-danger{background:rgba(255,75,75,.1);border:1px solid rgba(255,75,75,.2);color:var(--red);}
+.btn-danger:hover{background:rgba(255,75,75,.2);}
+.btn-sm{padding:5px 12px;font-size:12px;}
+.btn-xs{padding:3px 9px;font-size:11px;border-radius:6px;}
+
+/* ─── CARDS / PANELS ─────────────────────── */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:20px;}
+.panel+.panel{margin-top:12px;}
+
+/* ─── DECK LIST ─────────────────────────── */
+.deck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:28px;}
+.deck-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:20px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+}
+.deck-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--accent-color,var(--lime));opacity:0;transition:opacity .2s;
+}
+.deck-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.deck-card:hover::after{opacity:1;}
+.deck-name{font-family:var(--syne);font-size:15px;font-weight:700;margin-bottom:6px;}
+.deck-meta{font-size:12px;color:var(--muted);margin-bottom:14px;}
+.deck-stats{display:flex;gap:12px;}
+.deck-stat{text-align:center;}
+.deck-stat-val{font-family:var(--mono);font-size:16px;font-weight:600;}
+.deck-stat-label{font-size:10px;color:var(--muted);margin-top:1px;}
+.deck-actions{position:absolute;top:12px;right:12px;display:flex;gap:4px;opacity:0;transition:opacity .15s;}
+.deck-card:hover .deck-actions{opacity:1;}
+
+/* ─── FLASHCARD ─────────────────────────── */
+.flashcard-wrap{perspective:1000px;margin-bottom:20px;}
+.flashcard{
+  width:100%;max-width:600px;margin:0 auto;
+  height:260px;position:relative;
+  transform-style:preserve-3d;
+  transition:transform .5s cubic-bezier(.4,0,.2,1);
+  cursor:pointer;
+}
+.flashcard.flipped{transform:rotateY(180deg);}
+.card-face{
+  position:absolute;inset:0;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px;text-align:center;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.card-face.back{transform:rotateY(180deg);}
+.card-face-label{
+  position:absolute;top:14px;left:18px;
+  font-size:10px;font-weight:600;font-family:var(--mono);
+  color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;
+}
+.card-content{font-size:18px;font-weight:500;line-height:1.5;color:var(--text);}
+.card-hint{font-size:12px;color:var(--muted);margin-top:8px;}
+.card-counter{
+  position:absolute;bottom:14px;right:18px;
+  font-family:var(--mono);font-size:11px;color:var(--muted);
+}
+
+/* ─── RATE BUTTONS ─────────────────────── */
+.rate-grid{display:flex;gap:8px;justify-content:center;margin-bottom:24px;flex-wrap:wrap;}
+.rate-btn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:10px 20px;border-radius:var(--r);border:1px solid var(--border2);
+  background:var(--card);cursor:pointer;transition:all .15s;min-width:90px;
+  font-family:var(--body);
+}
+.rate-btn:hover{transform:translateY(-2px);}
+.rate-btn[data-r="1"]:hover{border-color:var(--red);background:rgba(255,75,75,.1);}
+.rate-btn[data-r="2"]:hover{border-color:var(--amber);background:rgba(255,179,64,.1);}
+.rate-btn[data-r="3"]:hover{border-color:var(--teal);background:rgba(0,212,170,.1);}
+.rate-btn[data-r="4"]:hover{border-color:var(--lime);background:var(--lime-dim);}
+.rate-icon{font-size:18px;}
+.rate-label{font-size:12px;font-weight:600;color:var(--text);}
+.rate-sub{font-size:10px;color:var(--muted);font-family:var(--mono);}
+.r1-active{border-color:var(--red) !important;background:rgba(255,75,75,.1) !important;}
+.r2-active{border-color:var(--amber) !important;background:rgba(255,179,64,.1) !important;}
+.r3-active{border-color:var(--teal) !important;background:rgba(0,212,170,.1) !important;}
+.r4-active{border-color:var(--lime) !important;background:var(--lime-dim) !important;}
+
+/* ─── TIMER ─────────────────────────────── */
+.timer-ring-wrap{display:flex;justify-content:center;margin-bottom:16px;}
+.timer-ring{position:relative;width:160px;height:160px;}
+.timer-ring svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--card2);stroke-width:8;}
+.ring-fg{fill:none;stroke:var(--lime);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .5s linear;}
+.timer-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.timer-time{font-family:var(--mono);font-size:28px;font-weight:600;letter-spacing:1px;}
+.timer-lbl{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* ─── PHASE LIST ─────────────────────────── */
+.phase-list{display:flex;flex-direction:column;gap:6px;}
+.phase-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 14px;border-radius:8px;
+  border:1px solid transparent;
+  transition:all .2s;
+}
+.phase-item.active{border-color:var(--border2);background:var(--card2);}
+.phase-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.phase-name{font-size:13px;font-weight:500;flex:1;}
+.phase-time{font-family:var(--mono);font-size:11px;color:var(--muted);}
+.phase-item.done .phase-name{text-decoration:line-through;color:var(--muted);}
+.phase-item.active .phase-name{color:var(--lime);}
+
+/* ─── HEATMAP ─────────────────────────────── */
+.heatmap{display:flex;gap:3px;}
+.hm-col{display:flex;flex-direction:column;gap:3px;}
+.hm-cell{
+  width:14px;height:14px;border-radius:3px;
+  background:var(--card2);
+  transition:all .1s;
+  cursor:default;
+}
+.hm-cell[data-v="1"]{background:rgba(198,255,0,.25);}
+.hm-cell[data-v="2"]{background:rgba(198,255,0,.5);}
+.hm-cell[data-v="3"]{background:rgba(198,255,0,.75);}
+.hm-cell[data-v="4"]{background:var(--lime);}
+
+/* ─── INPUT ─────────────────────────────── */
+input[type=text],input[type=number],textarea,select{
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--r);padding:9px 13px;
+  color:var(--text);font-family:var(--body);font-size:13px;
+  outline:none;transition:border-color .15s;width:100%;
+}
+input[type=text]:focus,textarea:focus,select:focus{border-color:rgba(198,255,0,.4);}
+textarea{resize:vertical;min-height:80px;}
+label{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:5px;display:block;}
+.form-row{margin-bottom:14px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* ─── PROGRESS BAR ─────────────────────── */
+.prog-bar{height:4px;background:var(--card2);border-radius:2px;overflow:hidden;margin-bottom:12px;}
+.prog-fill{height:100%;background:var(--lime);border-radius:2px;transition:width .3s;}
+
+/* ─── LOOPHOLE CARDS ─────────────────────── */
+.lh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;}
+.lh-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r2);
+  padding:18px;cursor:pointer;transition:all .2s;
+}
+.lh-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+.lh-impact{
+  display:inline-flex;font-size:10px;font-weight:600;font-family:var(--mono);
+  padding:2px 8px;border-radius:20px;margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase;
+}
+.imp-high{background:rgba(255,75,75,.15);color:var(--red);}
+.imp-med{background:rgba(255,179,64,.15);color:var(--amber);}
+.imp-low{background:rgba(0,212,170,.15);color:var(--teal);}
+.lh-name{font-family:var(--syne);font-size:14px;font-weight:700;margin-bottom:6px;}
+.lh-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px;}
+.lh-boost{font-family:var(--mono);font-size:11px;color:var(--lime);}
+.lh-body{display:none;padding-top:14px;border-top:1px solid var(--border);margin-top:12px;}
+.lh-card.open .lh-body{display:block;}
+.lh-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;font-weight:600;}
+.lh-text{font-size:12px;color:var(--text);line-height:1.65;margin-bottom:12px;}
+
+/* ─── SCHEDULE TABLE ─────────────────────── */
+.sched-table{width:100%;border-collapse:collapse;}
+.sched-table th{font-size:11px;color:var(--muted);font-weight:500;text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.5px;font-family:var(--mono);}
+.sched-table td{padding:11px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle;}
+.sched-table tr:last-child td{border-bottom:none;}
+.sched-table tr:hover td{background:var(--card2);}
+.mem-bar{height:5px;border-radius:3px;background:var(--card2);width:120px;}
+.mem-fill{height:100%;border-radius:3px;}
+
+/* ─── MODAL ─────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;z-index:1000;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);
+  width:min(480px,90vw);max-height:80vh;overflow-y:auto;
+}
+.modal-hd{
+  padding:20px 24px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-title{font-family:var(--syne);font-size:16px;font-weight:700;}
+.modal-body{padding:20px 24px;}
+.modal-ft{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;}
+
+/* ─── EMPTY STATE ─────────────────────────── */
+.empty{
+  text-align:center;padding:48px 20px;
+  color:var(--muted);
+}
+.empty-icon{font-size:36px;margin-bottom:12px;opacity:.4;}
+.empty-title{font-family:var(--syne);font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.empty-desc{font-size:13px;line-height:1.6;}
+
+/* ─── TAG ─────────────────────────────── */
+.tag{
+  display:inline-flex;font-size:11px;font-weight:600;font-family:var(--mono);
+  padding:2px 8px;border-radius:6px;border:1px solid;
+}
+.tag-lime{background:var(--lime-dim);color:var(--lime);border-color:rgba(198,255,0,.2);}
+.tag-red{background:rgba(255,75,75,.1);color:var(--red);border-color:rgba(255,75,75,.2);}
+.tag-amber{background:rgba(255,179,64,.1);color:var(--amber);border-color:rgba(255,179,64,.2);}
+.tag-teal{background:rgba(0,212,170,.1);color:var(--teal);border-color:rgba(0,212,170,.2);}
+.tag-blue{background:rgba(79,158,255,.1);color:var(--blue);border-color:rgba(79,158,255,.2);}
+
+/* ─── ANIMATIONS ─────────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.fade-up{animation:fadeUp .3s ease both;}
+.pulse{animation:pulse 2s ease infinite;}
+
+/* ─── SCROLLBAR ─────────────────────────── */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--card2);border-radius:2px;}
+
+/* ─── RESPONSIVE ─────────────────────────── */
+@media(max-width:768px){
+  .sidebar{width:56px;min-width:56px;}
+  .logo,.nav-section,.nav-item span:not(.nav-icon),.sidebar-footer,.nav-badge{display:none;}
+  .nav-item{justify-content:center;padding:10px;}
+  .form-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">Memory<span>OS</span></div>
+    <div class="logo-sub">v2.0 · cognitive engine</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="showView('dashboard',this)">
+      <span class="nav-icon">◈</span><span>Dashboard</span>
+    </div>
+    <div class="nav-section">Learn</div>
+    <div class="nav-item" onclick="showView('decks',this)">
+      <span class="nav-icon">▦</span><span>Decks</span>
+      <span class="nav-badge" id="nb-decks">0</span>
+    </div>
+    <div class="nav-item" onclick="showView('study',this)">
+      <span class="nav-icon">⬡</span><span>Study Session</span>
+      <span class="nav-badge red" id="nb-due">0</span>
+    </div>
+    <div class="nav-item" onclick="showView('timer',this)">
+      <span class="nav-icon">◎</span><span>Focus Timer</span>
+    </div>
+    <div class="nav-section">Insights</div>
+    <div class="nav-item" onclick="showView('schedule',this)">
+      <span class="nav-icon">▤</span><span>Schedule</span>
+    </div>
+    <div class="nav-item" onclick="showView('loopholes',this)">
+      <span class="nav-icon">⧖</span><span>Techniques</span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="streak-pill" id="streak-pill">🔥 <span id="streak-num">0</span> day streak</div>
+    <div id="footer-stats">0 cards mastered</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="tb-title">Dashboard</div>
+    <div class="topbar-meta" id="tb-meta"></div>
+    <button class="btn btn-lime btn-sm" id="topbar-action" onclick="topbarAction()" style="display:none;"></button>
+  </div>
+
+  <div class="content">
+
+    <!-- ───────── DASHBOARD ───────── -->
+    <div id="view-dashboard" class="view active fade-up">
+      <div class="stat-grid">
+        <div class="stat-card accent">
+          <div class="stat-label">Cards due today</div>
+          <div class="stat-val lime" id="d-due">0</div>
+          <div class="stat-sub">review now</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total cards</div>
+          <div class="stat-val" id="d-total">0</div>
+          <div class="stat-sub">across all decks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Mastered</div>
+          <div class="stat-val teal" id="d-mastered">0</div>
+          <div class="stat-sub">≥ 4 reviews</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg recall rate</div>
+          <div class="stat-val amber" id="d-recall">—</div>
+          <div class="stat-sub">this week</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:16px;margin-bottom:24px;" id="dash-grid">
+        <div class="panel">
+          <div class="sec-hd"><div><div class="sec-title">Study activity</div><div class="sec-sub">Daily review count — last 14 weeks</div></div></div>
+          <div class="heatmap" id="heatmap" style="flex-wrap:wrap;gap:3px;"></div>
+        </div>
+        <div class="panel">
+          <div class="sec-title" style="margin-bottom:16px;">Today's plan</div>
+          <div id="today-plan"></div>
+        </div>
+      </div>
+
+      <div class="sec-hd">
+        <div><div class="sec-title">Decks at a glance</div></div>
+        <button class="btn btn-outline btn-sm" onclick="showView('decks',document.querySelector('[onclick*=decks]'))">View all</button>
+      </div>
+      <div class="deck-grid" id="dash-decks"></div>
+    </div>
+
+    <!-- ───────── DECKS ───────── -->
+    <div id="view-decks" class="view fade-up">
+      <div class="deck-grid" id="deck-grid"></div>
+      <div class="panel" id="selected-deck-panel" style="display:none;">
+        <div class="sec-hd">
+          <div><div class="sec-title" id="sdp-name"></div><div class="sec-sub" id="sdp-meta"></div></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-lime btn-sm" onclick="startDeckStudy()">Study now</button>
+            <button class="btn btn-outline btn-sm" onclick="showAddCard()">+ Card</button>
+            <button class="btn btn-ghost btn-sm" onclick="closeSelectedDeck()">✕</button>
+          </div>
+        </div>
+        <div id="card-list"></div>
+      </div>
+    </div>
+
+    <!-- ───────── STUDY ───────── -->
+    <div id="view-study" class="view fade-up">
+      <div id="study-empty" style="display:none;">
+        <div class="empty">
+          <div class="empty-icon">✓</div>
+          <div class="empty-title">All caught up!</div>
+          <div class="empty-desc">No cards are due for review right now.<br>Check back later or create new cards.</div>
+        </div>
+      </div>
+      <div id="study-active">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <div>
+            <div style="font-family:var(--syne);font-size:15px;font-weight:700;" id="study-deck-name">Study Session</div>
+            <div style="font-size:12px;color:var(--muted);font-family:var(--mono);" id="study-progress-label">0 / 0</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="tag tag-lime" id="study-streak-tag">streak: 0</span>
+            <button class="btn btn-ghost btn-sm" onclick="endStudy()">End session</button>
+          </div>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="study-prog" style="width:0%"></div></div>
+
+        <div class="flashcard-wrap">
+          <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <div class="card-face front">
+              <div class="card-face-label">Question</div>
+              <div class="card-content" id="card-front-text">Click to load</div>
+              <div class="card-hint">tap to reveal answer</div>
+              <div class="card-counter" id="card-counter">1/1</div>
+            </div>
+            <div class="card-face back">
+              <div class="card-face-label">Answer</div>
+              <div class="card-content" id="card-back-text"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="reveal-hint" style="text-align:center;margin-bottom:16px;font-size:12px;color:var(--muted);">Tap the card to reveal — form your answer first</div>
+
+        <div class="rate-grid" id="rate-btns" style="display:none;">
+          <button class="rate-btn" data-r="1" onclick="rateCard(1)">
+            <span class="rate-icon">✗</span>
+            <span class="rate-label">Blackout</span>
+            <span class="rate-sub">complete fail</span>
+          </button>
+          <button class="rate-btn" data-r="2" onclick="rateCard(2)">
+            <span class="rate-icon">△</span>
+            <span class="rate-label">Partial</span>
+            <span class="rate-sub">struggled</span>
+          </button>
+          <button class="rate-btn" data-r="3" onclick="rateCard(3)">
+            <span class="rate-icon">○</span>
+            <span class="rate-label">Recalled</span>
+            <span class="rate-sub">with effort</span>
+          </button>
+          <button class="rate-btn" data-r="4" onclick="rateCard(4)">
+            <span class="rate-icon">◇</span>
+            <span class="rate-label">Perfect</span>
+            <span class="rate-sub">instant recall</span>
+          </button>
+        </div>
+
+        <div id="session-summary" style="display:none;" class="panel">
+          <div class="sec-title" style="margin-bottom:16px;text-align:center;">Session complete ✓</div>
+          <div class="stat-grid" id="session-summary-stats"></div>
+          <div style="text-align:center;margin-top:16px;">
+            <button class="btn btn-lime" onclick="showView('dashboard',document.querySelector('[onclick*=dashboard]'))">Back to dashboard</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────── FOCUS TIMER ───────── -->
+    <div id="view-timer" class="view fade-up">
+      <div style="display:grid;grid-template-columns:320px 1fr;gap:20px;">
+        <div>
+          <div class="panel" style="text-align:center;margin-bottom:16px;">
+            <div class="timer-ring-wrap">
+              <div class="timer-ring">
+                <svg width="160" height="160" viewBox="0 0 160 160">
+                  <circle class="ring-bg" cx="80" cy="80" r="68"/>
+                  <circle class="ring-fg" id="ring-fg" cx="80" cy="80" r="68"
+                    stroke-dasharray="427.256" stroke-dashoffset="0"/>
+                </svg>
+                <div class="timer-inner">
+                  <div class="timer-time" id="timer-display">25:00</div>
+                  <div class="timer-lbl" id="timer-lbl-sm">ready</div>
+                </div>
+              </div>
+            </div>
+            <div style="font-size:14px;font-weight:600;margin-bottom:4px;" id="phase-label">Pre-test phase</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:16px;" id="phase-hint">Quiz yourself before opening any material</div>
+            <div style="display:flex;gap:8px;justify-content:center;">
+              <button class="btn btn-lime" id="timer-start-btn" onclick="timerStart()">Start</button>
+              <button class="btn btn-outline" onclick="timerPause()">Pause</button>
+              <button class="btn btn-ghost" onclick="timerReset()">Reset</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div style="font-size:13px;font-weight:600;margin-bottom:10px;">Session phases</div>
+            <div class="phase-list" id="phase-list"></div>
+          </div>
+        </div>
+        <div>
+          <div class="panel" style="margin-bottom:14px;">
+            <div class="sec-title" style="margin-bottom:4px;">The 45-minute formula</div>
+            <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:12px;">This layout exploits three cognitive effects simultaneously: primacy/recency (what you learn first and last is retained best), desirable difficulty (interleaving topics), and the Zeigarnik effect (stopping before natural endpoints).</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="stat-card"><div class="stat-label">Active time</div><div class="stat-val lime" style="font-size:22px;">45 min</div><div class="stat-sub">vs 2-hour block</div></div>
+              <div class="stat-card"><div class="stat-label">Memory gain</div><div class="stat-val lime" style="font-size:22px;">+67%</div><div class="stat-sub">equal total time</div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div style="font-size:13px;font-weight:600;margin-bottom:12px;">What to do right now</div>
+            <div id="current-phase-guide"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────── SCHEDULE ───────── -->
+    <div id="view-schedule" class="view fade-up">
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;">
+        <div>
+          <div class="panel">
+            <div class="sec-hd" style="margin-bottom:16px;">
+              <div><div class="sec-title">Upcoming reviews</div><div class="sec-sub">Generated from your deck data using SM-2 algorithm</div></div>
+            </div>
+            <div id="schedule-table-wrap">
+              <table class="sched-table">
+                <thead><tr><th>Card</th><th>Deck</th><th>Next review</th><th>Interval</th><th>Stability</th></tr></thead>
+                <tbody id="sched-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel" style="margin-bottom:14px;">
+            <div class="sec-title" style="margin-bottom:12px;">Interval simulator</div>
+            <div class="form-row">
+              <label>Difficulty (1=hard, 10=easy)</label>
+              <input type="range" min="1" max="10" value="5" id="sim-diff" oninput="buildSimSchedule()" style="width:100%;margin-top:4px;">
+              <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px;"><span>Hard</span><span id="sim-diff-val">5</span><span>Easy</span></div>
+            </div>
+            <div id="sim-schedule" style="font-size:13px;color:var(--muted);line-height:2;font-family:var(--mono);"></div>
+          </div>
+          <div class="panel">
+            <div class="sec-title" style="margin-bottom:8px;">The compound effect</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.7;">Each successful review extends the retention window by a factor of your recall quality. 6 well-spaced reviews encodes something for ~6 months — using only ~42 total minutes of study time.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────── TECHNIQUES ───────── -->
+    <div id="view-loopholes" class="view fade-up">
+      <div class="sec-hd" style="margin-bottom:20px;">
+        <div><div class="sec-title">9 memory loopholes</div><div class="sec-sub">Cognitive science techniques that outperform conventional studying</div></div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-xs tag tag-red" onclick="filterLH('high')">High impact</button>
+          <button class="btn btn-xs tag tag-amber" onclick="filterLH('med')">Medium</button>
+          <button class="btn btn-xs tag tag-teal" onclick="filterLH('low')">Low</button>
+          <button class="btn btn-xs tag tag-lime" onclick="filterLH('all')">All</button>
+        </div>
+      </div>
+      <div class="lh-grid" id="lh-grid"></div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- MODAL: New Deck -->
+<div class="modal-overlay" id="modal-deck">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">New deck</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-deck')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row"><label>Deck name</label><input type="text" id="deck-name-inp" placeholder="e.g. Cell Biology"></div>
+      <div class="form-row"><label>Description (optional)</label><input type="text" id="deck-desc-inp" placeholder="What are you studying?"></div>
+      <div class="form-row">
+        <label>Color accent</label>
+        <div style="display:flex;gap:8px;margin-top:4px;" id="color-picker">
+          <div class="color-opt" data-color="#c6ff00" style="width:24px;height:24px;border-radius:50%;background:#c6ff00;cursor:pointer;border:2px solid transparent;" onclick="selectColor(this)"></div>
+          <div class="color-opt" data-color="#4f9eff" style="width:24px;height:24px;border-radius:50%;background:#4f9eff;cursor:pointer;border:2px solid transparent;" onclick="selectColor(this)"></div>
+          <div class="color-opt" data-color="#00d4aa" style="width:24px;height:24px;border-radius:50%;background:#00d4aa;cursor:pointer;border:2px solid transparent;" onclick="selectColor(this)"></div>
+          <div class="color-opt" data-color="#ff4b4b" style="width:24px;height:24px;border-radius:50%;background:#ff4b4b;cursor:pointer;border:2px solid transparent;" onclick="selectColor(this)"></div>
+          <div class="color-opt" data-color="#ffb340" style="width:24px;height:24px;border-radius:50%;background:#ffb340;cursor:pointer;border:2px solid transparent;" onclick="selectColor(this)"></div>
+          <div class="color-opt" data-color="#a855f7" style="width:24px;height:24px;border-radius:50%;background:#a855f7;cursor:pointer;border:2px solid transparent;" onclick="selectColor(this)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('modal-deck')">Cancel</button>
+      <button class="btn btn-lime" onclick="createDeck()">Create deck</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Card -->
+<div class="modal-overlay" id="modal-card">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">Add card</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-card')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row"><label>Question / Front</label><textarea id="card-front-inp" placeholder="What is the spacing effect?"></textarea></div>
+      <div class="form-row"><label>Answer / Back</label><textarea id="card-back-inp" placeholder="The spacing effect states that..."></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('modal-card')">Cancel</button>
+      <button class="btn btn-outline" onclick="saveCardAndAnother()">Save + add another</button>
+      <button class="btn btn-lime" onclick="saveCard()">Save card</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────
+const state = {
+  decks: [],
+  streak: 1,
+  totalReviews: 0,
+  weeklyRecall: [],
+  selectedDeck: null,
+  selectedColor: '#c6ff00',
+  studyQueue: [],
+  studyIdx: 0,
+  studyFlipped: false,
+  studyStats: {seen:0,forgot:0,partial:0,good:0,easy:0},
+  studyStreak: 0
+};
+
+// SM-2 algorithm
+function sm2(card, quality) {
+  // quality 0-4 (we map our 1-4 to 0-4)
+  const q = quality - 1; // 0..3
+  if (q < 2) {
+    card.reps = 0;
+    card.interval = 1;
+  } else {
+    if (card.reps === 0) card.interval = 1;
+    else if (card.reps === 1) card.interval = 6;
+    else card.interval = Math.round(card.interval * card.ef);
+    card.reps++;
+  }
+  card.ef = Math.max(1.3, card.ef + (0.1 - (3 - q) * (0.08 + (3 - q) * 0.02)));
+  const now = Date.now();
+  card.lastReview = now;
+  card.nextReview = now + card.interval * 86400000;
+  card.quality = quality;
+  return card;
+}
+
+function isDue(card) {
+  return !card.nextReview || Date.now() >= card.nextReview;
+}
+
+function newCard(front, back) {
+  return {
+    id: Date.now() + Math.random(),
+    front, back,
+    reps: 0, interval: 1, ef: 2.5,
+    lastReview: null, nextReview: null, quality: 0
+  };
+}
+
+function newDeck(name, desc, color) {
+  return { id: Date.now(), name, desc, color: color||'#c6ff00', cards: [] };
+}
+
+// ─── SEED DATA ───────────────────────────────────────────────────────
+function seedData() {
+  const d1 = newDeck('Memory Psychology', 'Core concepts from cognitive science', '#c6ff00');
+  [
+    ['What is the testing effect?', 'Self-testing improves retention more than re-reading, even when you answer incorrectly. Retrieval practice strengthens the memory trace.'],
+    ['What is spaced repetition?', 'Reviewing material at increasing intervals — right before you forget — forces reconsolidation and extends the retention window each time.'],
+    ['Why does interleaving outperform blocked study?', 'Mixing topics forces context-switching, which strengthens discriminative retrieval and produces better transfer to new situations.'],
+    ['What is dual coding?', 'Encoding a concept both verbally and visually creates two retrieval pathways — either can trigger the other, doubling access routes.'],
+    ['What is the Zeigarnik effect?', 'Unfinished tasks occupy more mental bandwidth. Stopping mid-topic keeps an "open file" that prompts spontaneous recall between sessions.'],
+    ['What is elaborative interrogation?', 'Asking "why does this make sense?" after each new fact forces deep semantic processing and creates associative links to prior knowledge.'],
+    ['What happens during sleep consolidation?', 'Slow-wave sleep spindles replay recent memory traces, transferring them from hippocampal short-term to cortical long-term storage.'],
+    ['What is the generation effect?', 'Generating a response — even incorrectly — encodes information more deeply than passively reading it, due to deeper cognitive processing.'],
+  ].forEach(([f,b]) => d1.cards.push(newCard(f,b)));
+
+  // Mark some as reviewed
+  d1.cards[0].reps=3; d1.cards[0].interval=14; d1.cards[0].ef=2.6; d1.cards[0].nextReview = Date.now()+2*86400000; d1.cards[0].lastReview=Date.now()-14*86400000;
+  d1.cards[1].reps=2; d1.cards[1].interval=6; d1.cards[1].ef=2.5; d1.cards[1].nextReview = Date.now()-86400000; d1.cards[1].lastReview=Date.now()-7*86400000;
+  d1.cards[2].reps=1; d1.cards[2].interval=1; d1.cards[2].ef=2.4; d1.cards[2].nextReview = Date.now()-3600000; d1.cards[2].lastReview=Date.now()-86400000;
+
+  const d2 = newDeck('Neuroscience Basics', 'Brain structure and function', '#4f9eff');
+  [
+    ['What is long-term potentiation (LTP)?', 'LTP is the persistent strengthening of synapses based on recent patterns of activity. It is considered a major cellular mechanism for learning and memory.'],
+    ['What role does the hippocampus play in memory?', 'The hippocampus is critical for forming new episodic and declarative memories, and for spatial navigation. It transfers memories to the neocortex during sleep.'],
+    ['What is the difference between working memory and long-term memory?', 'Working memory is a short-term, limited-capacity system for active manipulation of information. Long-term memory is an essentially unlimited, durable store.'],
+  ].forEach(([f,b]) => d2.cards.push(newCard(f,b)));
+
+  state.decks = [d1, d2];
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────
+function getDueCount() {
+  return state.decks.flatMap(d=>d.cards).filter(isDue).length;
+}
+
+function getMastered() {
+  return state.decks.flatMap(d=>d.cards).filter(c=>c.reps>=4).length;
+}
+
+function getTotalCards() {
+  return state.decks.flatMap(d=>d.cards).length;
+}
+
+function updateNav() {
+  document.getElementById('nb-decks').textContent = state.decks.length;
+  const due = getDueCount();
+  document.getElementById('nb-due').textContent = due;
+  document.getElementById('nb-due').style.display = due > 0 ? '' : 'none';
+  document.getElementById('streak-num').textContent = state.streak;
+  document.getElementById('footer-stats').textContent = getMastered() + ' cards mastered';
+}
+
+function renderDashboard() {
+  document.getElementById('d-due').textContent = getDueCount();
+  document.getElementById('d-total').textContent = getTotalCards();
+  document.getElementById('d-mastered').textContent = getMastered();
+  const recallArr = state.weeklyRecall;
+  document.getElementById('d-recall').textContent = recallArr.length ? Math.round(recallArr.reduce((a,b)=>a+b,0)/recallArr.length)+'%' : '—';
+
+  // Heatmap
+  const hm = document.getElementById('heatmap');
+  hm.innerHTML = '';
+  for(let w=0;w<14;w++) {
+    const col = document.createElement('div'); col.className='hm-col';
+    for(let d=0;d<7;d++) {
+      const cell = document.createElement('div'); cell.className='hm-cell';
+      // Simulate some activity
+      const chance = Math.random();
+      if(w > 4 && chance > 0.5) cell.dataset.v = Math.ceil(Math.random()*4);
+      if(w > 10 && chance > 0.3) cell.dataset.v = Math.ceil(Math.random()*4);
+      col.appendChild(cell);
+    }
+    hm.appendChild(col);
+  }
+
+  // Today plan
+  const plan = document.getElementById('today-plan');
+  const due = getDueCount();
+  plan.innerHTML = `
+    <div class="phase-item active" style="margin-bottom:6px;">
+      <div class="phase-dot" style="background:var(--lime)"></div>
+      <div><div class="phase-name">${due} cards due</div><div style="font-size:11px;color:var(--muted);">~${Math.round(due*0.5)} min</div></div>
+    </div>
+    <div class="phase-item" style="margin-bottom:6px;">
+      <div class="phase-dot" style="background:var(--blue)"></div>
+      <div><div class="phase-name">45-min focus session</div><div style="font-size:11px;color:var(--muted);">use phase timer</div></div>
+    </div>
+    <div class="phase-item">
+      <div class="phase-dot" style="background:var(--teal)"></div>
+      <div><div class="phase-name">Sleep review (tonight)</div><div style="font-size:11px;color:var(--muted);">2 min before bed</div></div>
+    </div>
+    <div style="margin-top:14px;">
+      <button class="btn btn-lime" style="width:100%;" onclick="showView('study',document.querySelector('[onclick*=study]'))">Start studying →</button>
+    </div>`;
+
+  // Dash decks preview
+  const dd = document.getElementById('dash-decks');
+  dd.innerHTML = state.decks.slice(0,3).map(d => renderDeckCard(d)).join('');
+}
+
+function renderDeckCard(d) {
+  const due = d.cards.filter(isDue).length;
+  const mastered = d.cards.filter(c=>c.reps>=4).length;
+  return `<div class="deck-card" style="--accent-color:${d.color}" onclick="openDeck('${d.id}')">
+    <div class="deck-actions">
+      <button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();deleteDeck('${d.id}')">✕</button>
+    </div>
+    <div class="deck-name">${d.name}</div>
+    <div class="deck-meta">${d.desc||'No description'}</div>
+    <div class="deck-stats">
+      <div class="deck-stat"><div class="deck-stat-val" style="color:${d.color}">${due}</div><div class="deck-stat-label">due</div></div>
+      <div class="deck-stat"><div class="deck-stat-val">${d.cards.length}</div><div class="deck-stat-label">total</div></div>
+      <div class="deck-stat"><div class="deck-stat-val" style="color:var(--teal)">${mastered}</div><div class="deck-stat-label">mastered</div></div>
+    </div>
+  </div>`;
+}
+
+function renderDecks() {
+  const g = document.getElementById('deck-grid');
+  g.innerHTML = `<div class="deck-card" style="border-style:dashed;display:flex;align-items:center;justify-content:center;min-height:140px;--accent-color:var(--muted)" onclick="openModal('modal-deck')">
+    <div style="text-align:center;color:var(--muted)">
+      <div style="font-size:28px;margin-bottom:8px;">+</div>
+      <div style="font-size:13px;font-weight:600;">New deck</div>
+    </div>
+  </div>` + state.decks.map(d=>renderDeckCard(d)).join('');
+}
+
+function openDeck(id) {
+  state.selectedDeck = state.decks.find(d=>d.id == id);
+  if(!state.selectedDeck) return;
+  document.getElementById('selected-deck-panel').style.display = '';
+  document.getElementById('sdp-name').textContent = state.selectedDeck.name;
+  document.getElementById('sdp-meta').textContent = state.selectedDeck.cards.length + ' cards · ' + state.selectedDeck.cards.filter(isDue).length + ' due';
+  renderCardList();
+}
+
+function closeSelectedDeck() {
+  document.getElementById('selected-deck-panel').style.display = 'none';
+  state.selectedDeck = null;
+}
+
+function renderCardList() {
+  const cl = document.getElementById('card-list');
+  if(!state.selectedDeck || !state.selectedDeck.cards.length) {
+    cl.innerHTML='<div class="empty"><div class="empty-icon">◈</div><div class="empty-title">No cards yet</div><div class="empty-desc">Add your first card to start studying.</div></div>';
+    return;
+  }
+  cl.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--border);border-radius:var(--r);overflow:hidden;margin-top:12px;">
+    <div style="background:var(--bg2);padding:8px 14px;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Question</div>
+    <div style="background:var(--bg2);padding:8px 14px;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Answer / Status</div>
+    ${state.selectedDeck.cards.map((c,i)=>`
+    <div style="background:var(--card);padding:10px 14px;font-size:13px;line-height:1.4;border-top:1px solid var(--border);">${c.front}</div>
+    <div style="background:var(--card);padding:10px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <span style="flex:1;line-height:1.4;">${c.back.substring(0,80)}${c.back.length>80?'…':''}</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;margin-left:8px;">
+        ${isDue(c)?'<span class="tag tag-red">due</span>':c.reps>=4?'<span class="tag tag-teal">mastered</span>':'<span class="tag tag-lime">rep '+c.reps+'</span>'}
+        <button class="btn btn-ghost btn-xs" onclick="deleteCard(${i})">✕</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ─── STUDY SESSION ────────────────────────────────────────────────────
+function buildStudyQueue(deck) {
+  let cards;
+  if(deck) {
+    cards = deck.cards.filter(isDue).map(c=>({...c, deckId: deck.id}));
+  } else {
+    cards = state.decks.flatMap(d=>d.cards.filter(isDue).map(c=>({...c,deckId:d.id})));
+  }
+  // Shuffle
+  for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+  return cards;
+}
+
+function startStudy(queue, label) {
+  if(!queue.length) {
+    document.getElementById('study-empty').style.display = '';
+    document.getElementById('study-active').style.display = 'none';
+    return;
+  }
+  document.getElementById('study-empty').style.display = 'none';
+  document.getElementById('study-active').style.display = '';
+  document.getElementById('session-summary').style.display = 'none';
+  state.studyQueue = queue;
+  state.studyIdx = 0;
+  state.studyStats = {seen:0,forgot:0,partial:0,good:0,easy:0};
+  state.studyStreak = 0;
+  document.getElementById('study-deck-name').textContent = label || 'All decks';
+  renderStudyCard();
+}
+
+function renderStudyCard() {
+  const q = state.studyQueue;
+  const idx = state.studyIdx;
+  if(idx >= q.length) { showSummary(); return; }
+
+  const card = q[idx];
+  const flashcard = document.getElementById('flashcard');
+  flashcard.classList.remove('flipped');
+  state.studyFlipped = false;
+  document.getElementById('card-front-text').textContent = card.front;
+  document.getElementById('card-back-text').textContent = card.back;
+  document.getElementById('card-counter').textContent = (idx+1)+'/'+q.length;
+  document.getElementById('study-progress-label').textContent = (idx+1)+' / '+q.length;
+  document.getElementById('study-prog').style.width = Math.round((idx/q.length)*100)+'%';
+  document.getElementById('study-streak-tag').textContent = 'streak: '+state.studyStreak;
+  document.getElementById('reveal-hint').style.display = '';
+  document.getElementById('rate-btns').style.display = 'none';
+}
+
+function flipCard() {
+  if(state.studyIdx >= state.studyQueue.length) return;
+  state.studyFlipped = !state.studyFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', state.studyFlipped);
+  if(state.studyFlipped) {
+    document.getElementById('reveal-hint').style.display = 'none';
+    document.getElementById('rate-btns').style.display = 'flex';
+  }
+}
+
+function rateCard(r) {
+  const q = state.studyQueue;
+  const card = q[state.studyIdx];
+  state.studyStats.seen++;
+  if(r===1){state.studyStats.forgot++;state.studyStreak=0;}
+  else if(r===2){state.studyStats.partial++;state.studyStreak=0;}
+  else if(r===3){state.studyStats.good++;state.studyStreak++;}
+  else{state.studyStats.easy++;state.studyStreak++;}
+
+  // Update real card in deck
+  const deck = state.decks.find(d=>d.id == card.deckId);
+  if(deck) {
+    const realCard = deck.cards.find(c=>c.id == card.id);
+    if(realCard) sm2(realCard, r);
+  }
+
+  state.weeklyRecall.push(r >= 3 ? 100 : r === 2 ? 50 : 0);
+  state.totalReviews++;
+  state.studyIdx++;
+  renderStudyCard();
+  updateNav();
+}
+
+function showSummary() {
+  document.getElementById('session-summary').style.display = '';
+  document.getElementById('flashcard').closest('.flashcard-wrap').style.opacity='0.3';
+  document.getElementById('rate-btns').style.display='none';
+  document.getElementById('reveal-hint').style.display='none';
+  const {seen,forgot,partial,good,easy} = state.studyStats;
+  const recall = seen ? Math.round(((good+easy)/seen)*100) : 0;
+  document.getElementById('session-summary-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Cards reviewed</div><div class="stat-val">${seen}</div></div>
+    <div class="stat-card"><div class="stat-label">Recall rate</div><div class="stat-val ${recall>=80?'teal':recall>=50?'amber':'red'}">${recall}%</div></div>
+    <div class="stat-card"><div class="stat-label">Perfect recalls</div><div class="stat-val lime">${easy}</div></div>
+    <div class="stat-card"><div class="stat-label">Needs review</div><div class="stat-val red">${forgot+partial}</div></div>`;
+  updateNav();
+}
+
+function endStudy() {
+  if(state.studyStats.seen > 0) showSummary();
+  else showView('dashboard', document.querySelector('[onclick*=dashboard]'));
+}
+
+function startDeckStudy() {
+  if(!state.selectedDeck) return;
+  showView('study', document.querySelector('[onclick*=study]'));
+  startStudy(buildStudyQueue(state.selectedDeck), state.selectedDeck.name);
+}
+
+// ─── TIMER ───────────────────────────────────────────────────────────
+const PHASES = [
+  {label:'Pre-test',hint:'Quiz yourself before opening any material. Wrong answers are fine — they prime your brain.',duration:5*60,dot:'#c6ff00'},
+  {label:'Topic block A',hint:'Study your material. Stop before you reach a natural endpoint — invoke Zeigarnik.',duration:15*60,dot:'#4f9eff'},
+  {label:'Topic block B',hint:'Switch to a different topic. Interleaving feels harder but produces 43% better transfer.',duration:10*60,dot:'#00d4aa'},
+  {label:'Elaborative interrogation',hint:'Ask "why does this make sense?" for each concept. Write one sentence per answer.',duration:5*60,dot:'#ffb340'},
+  {label:'Active recall dump',hint:'Close everything. Write every concept you remember. This is the highest-ROI step.',duration:10*60,dot:'#ff4b4b'},
+];
+let timerInterval=null,timerRunning=false,timerSecs=0,timerPhaseIdx=0,timerTotalSecs=0;
+
+function renderPhaseList() {
+  document.getElementById('phase-list').innerHTML = PHASES.map((p,i)=>`
+    <div class="phase-item ${i===timerPhaseIdx?'active':i<timerPhaseIdx?'done':''}" id="phase-item-${i}">
+      <div class="phase-dot" style="background:${p.dot}"></div>
+      <div class="phase-name">${p.label}</div>
+      <div class="phase-time">${Math.floor(p.duration/60)} min</div>
+    </div>`).join('');
+  const p = PHASES[timerPhaseIdx];
+  document.getElementById('phase-label').textContent = p.label;
+  document.getElementById('phase-hint').textContent = p.hint;
+  document.getElementById('current-phase-guide').innerHTML = `
+    <div style="background:var(--lime-dim);border:1px solid rgba(198,255,0,.2);border-radius:var(--r);padding:14px;margin-bottom:12px;">
+      <div style="font-size:12px;font-weight:600;color:var(--lime);margin-bottom:6px;">NOW: ${p.label}</div>
+      <div style="font-size:13px;color:var(--text);line-height:1.6;">${p.hint}</div>
+    </div>
+    ${PHASES.slice(timerPhaseIdx+1).map(np=>`<div style="font-size:12px;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--border);">Next: <span style="color:var(--text)">${np.label}</span> · ${Math.floor(np.duration/60)} min</div>`).join('')}`;
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSecs/60), s = timerSecs%60;
+  document.getElementById('timer-display').textContent = (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  const totalPhase = PHASES[timerPhaseIdx].duration;
+  const elapsed = totalPhase - timerSecs;
+  const pct = elapsed / totalPhase;
+  const circumference = 2*Math.PI*68;
+  document.getElementById('ring-fg').style.strokeDashoffset = circumference * (1 - pct);
+}
+
+function timerStart() {
+  if(timerRunning) return;
+  if(timerSecs===0) timerSecs = PHASES[timerPhaseIdx].duration;
+  timerRunning = true;
+  document.getElementById('timer-start-btn').textContent = 'Running...';
+  timerInterval = setInterval(()=>{
+    timerSecs--;
+    updateTimerDisplay();
+    if(timerSecs<=0) {
+      clearInterval(timerInterval); timerRunning=false;
+      timerPhaseIdx = Math.min(timerPhaseIdx+1, PHASES.length-1);
+      timerSecs = PHASES[timerPhaseIdx].duration;
+      document.getElementById('timer-start-btn').textContent = 'Start';
+      renderPhaseList(); updateTimerDisplay();
+    }
+  },1000);
+}
+
+function timerPause() {clearInterval(timerInterval);timerRunning=false;document.getElementById('timer-start-btn').textContent='Start';}
+function timerReset() {clearInterval(timerInterval);timerRunning=false;timerPhaseIdx=0;timerSecs=PHASES[0].duration;document.getElementById('timer-start-btn').textContent='Start';renderPhaseList();updateTimerDisplay();}
+
+// ─── SCHEDULE ─────────────────────────────────────────────────────────
+function renderSchedule() {
+  const tbody = document.getElementById('sched-tbody');
+  const allCards = state.decks.flatMap(d=>d.cards.map(c=>({...c,deckName:d.name})))
+    .filter(c=>c.reps>0)
+    .sort((a,b)=>(a.nextReview||0)-(b.nextReview||0))
+    .slice(0,20);
+
+  if(!allCards.length) {
+    tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">No reviewed cards yet — complete a study session first</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = allCards.map(c=>{
+    const daysUntil = c.nextReview ? Math.round((c.nextReview - Date.now())/86400000) : 0;
+    const strength = Math.min(100, c.reps * 20);
+    const color = daysUntil <= 0 ? '#ff4b4b' : daysUntil <= 3 ? '#ffb340' : '#00d4aa';
+    return `<tr>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.front.substring(0,50)}${c.front.length>50?'…':''}</td>
+      <td><span class="tag tag-blue">${c.deckName}</span></td>
+      <td style="color:${color};font-family:var(--mono);font-size:12px;">${daysUntil<=0?'Today':daysUntil===1?'Tomorrow':'In '+daysUntil+'d'}</td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--muted);">${c.interval}d</td>
+      <td><div class="mem-bar"><div class="mem-fill" style="width:${strength}%;background:${color}"></div></div></td>
+    </tr>`;
+  }).join('');
+
+  buildSimSchedule();
+}
+
+function buildSimSchedule() {
+  const diff = parseInt(document.getElementById('sim-diff').value);
+  document.getElementById('sim-diff-val').textContent = diff;
+  const factor = 0.5 + (diff/10)*1.5;
+  let day=0, interval=1, lines=[];
+  for(let i=1;i<=6;i++) {
+    const color = i<=2?'var(--red)':i<=4?'var(--amber)':'var(--teal)';
+    lines.push(`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)">
+      <span>Session ${i}</span>
+      <span style="color:${color}">Day ${day} · +${interval}d next</span>
+    </div>`);
+    day+=interval;
+    interval=Math.max(1,Math.round(interval*factor));
+  }
+  document.getElementById('sim-schedule').innerHTML = lines.join('');
+}
+
+// ─── LOOPHOLES ────────────────────────────────────────────────────────
+const LOOPHOLES = [
+  {impact:'high',name:'Generation effect',desc:'Your brain encodes info far more deeply when it generates a response than when it reads one — even if wrong.',boost:'+50% recall vs passive reading',mechanism:'Attempting retrieval activates the same circuits as actual memory, strengthening the trace regardless of success.',protocol:'Before reading any section, write one sentence predicting what it will say. Before re-reading notes, close them and write what you remember first.'},
+  {impact:'high',name:'Pre-testing (desirable difficulty)',desc:'Being tested on material you haven\'t learned yet dramatically improves learning when you study it afterward.',boost:'+47% over post-study testing only',mechanism:'Failed retrieval creates an expectation error — the brain flags the gap and prioritises encoding when the answer arrives.',protocol:'Find or invent 5 questions about your topic before opening any material. Answer them badly. Then study. Your test scores will jump 40–60%.'},
+  {impact:'high',name:'Spaced repetition',desc:'Reviewing material just before you forget it forces your brain to reconstruct the memory trace — making it physically stronger.',boost:'Long-term retention from 20% to 90%+',mechanism:'Memory reconsolidation: every recall event re-stores the memory with an extended expiry date.',protocol:'Review new material after 1 day, 3 days, 7 days, 14 days, 30 days. The Schedule tab calculates your exact dates.'},
+  {impact:'high',name:'Sleep encoding window',desc:'Material reviewed within 30 minutes of sleep is preferentially consolidated — your brain rehearses it during the night.',boost:'2× overnight consolidation',mechanism:'Sleep spindles during NREM sleep replay recent memory traces, transferring them from hippocampal short-term to cortical long-term storage.',protocol:'Review the single most important concept from today\'s session in the 30 minutes before bed. No new material — only review.'},
+  {impact:'med',name:'Interleaving',desc:'Blocked practice feels efficient but produces weaker memories. Mixing topics mid-session is harder but produces durable learning.',boost:'+43% on transfer tests vs blocked study',mechanism:'Context switching forces the brain to re-orient and re-encode, strengthening discriminative retrieval.',protocol:'Split your study session into 15-min blocks and rotate between 2–3 topics. It will feel slower. You\'re learning faster.'},
+  {impact:'med',name:'Dual coding',desc:'Verbal and visual information are stored in separate memory systems. Encoding both formats creates two retrieval pathways.',boost:'+68% recall vs text-only study',mechanism:'Paivio\'s dual-coding theory: verbal + visual traces combine multiplicatively, not additively.',protocol:'After reading any concept, spend 90 seconds drawing a rough sketch — a diagram, flowchart, or spatial layout. Quality irrelevant.'},
+  {impact:'med',name:'Elaborative interrogation',desc:'Asking "why does this make sense?" after each new fact forces deep semantic processing and creates associative links.',boost:'+57% over re-reading alone',mechanism:'Self-explanation activates prior knowledge networks, creating associative links that make new information retrievable from multiple angles.',protocol:'After each fact, pause and answer: "Why is this true? How does it connect to something I already know?" Write one sentence.'},
+  {impact:'med',name:'Zeigarnik effect',desc:'Unfinished tasks occupy more mental bandwidth. Your brain keeps an "open file" for incomplete work.',boost:'2× spontaneous recall events vs completing sections',mechanism:'Interrupted tasks create unresolved tension in working memory — the brain returns to them involuntarily during rest.',protocol:'Deliberately stop studying mid-topic, mid-chapter, even mid-sentence. Don\'t tie up loose ends at the end of a session.'},
+  {impact:'low',name:'State matching',desc:'Memory is partially state-dependent: you recall information more easily in the context where you encoded it.',boost:'~15–20% improvement in context-matched conditions',mechanism:'External contextual cues become encoded as part of the memory trace. Reinstating those cues at recall reduces search time.',protocol:'Study some material in the environment where you\'ll use it. If you\'ll be tested in a quiet room, study in silence.'},
+];
+
+function renderLoopholes(filter='all') {
+  const grid = document.getElementById('lh-grid');
+  const filtered = filter === 'all' ? LOOPHOLES : LOOPHOLES.filter(l=>l.impact===filter);
+  grid.innerHTML = filtered.map((l,i)=>`
+    <div class="lh-card" onclick="toggleLH(${i})">
+      <span class="lh-impact imp-${l.impact==='high'?'high':l.impact==='med'?'med':'low'}">${l.impact==='high'?'High impact':l.impact==='med'?'Medium':'Low impact'}</span>
+      <div class="lh-name">${l.name}</div>
+      <div class="lh-desc">${l.desc}</div>
+      <div class="lh-boost">${l.boost}</div>
+      <div class="lh-body">
+        <div class="lh-label">Mechanism</div>
+        <div class="lh-text">${l.mechanism}</div>
+        <div class="lh-label">Protocol</div>
+        <div class="lh-text">${l.protocol}</div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleLH(i) {
+  const cards = document.querySelectorAll('.lh-card');
+  cards[i].classList.toggle('open');
+}
+
+function filterLH(f) {
+  renderLoopholes(f === 'high' ? 'high' : f === 'med' ? 'med' : f === 'low' ? 'low' : 'all');
+}
+
+// ─── DECK / CARD MANAGEMENT ──────────────────────────────────────────
+function createDeck() {
+  const name = document.getElementById('deck-name-inp').value.trim();
+  if(!name) return;
+  const desc = document.getElementById('deck-desc-inp').value.trim();
+  state.decks.push(newDeck(name, desc, state.selectedColor));
+  document.getElementById('deck-name-inp').value = '';
+  document.getElementById('deck-desc-inp').value = '';
+  closeModal('modal-deck');
+  renderDecks(); updateNav();
+}
+
+function deleteDeck(id) {
+  state.decks = state.decks.filter(d=>d.id != id);
+  if(state.selectedDeck && state.selectedDeck.id == id) closeSelectedDeck();
+  renderDecks(); updateNav(); renderDashboard();
+}
+
+function showAddCard() {
+  if(!state.selectedDeck) return;
+  openModal('modal-card');
+}
+
+function saveCard(andAnother) {
+  const f = document.getElementById('card-front-inp').value.trim();
+  const b = document.getElementById('card-back-inp').value.trim();
+  if(!f||!b||!state.selectedDeck) return;
+  state.selectedDeck.cards.push(newCard(f,b));
+  document.getElementById('card-front-inp').value='';
+  document.getElementById('card-back-inp').value='';
+  if(!andAnother) closeModal('modal-card');
+  renderCardList();
+  document.getElementById('sdp-meta').textContent = state.selectedDeck.cards.length + ' cards · ' + state.selectedDeck.cards.filter(isDue).length + ' due';
+  updateNav();
+}
+
+function saveCardAndAnother() { saveCard(true); document.getElementById('card-front-inp').focus(); }
+
+function deleteCard(idx) {
+  if(!state.selectedDeck) return;
+  state.selectedDeck.cards.splice(idx,1);
+  renderCardList();
+  updateNav();
+}
+
+function selectColor(el) {
+  document.querySelectorAll('.color-opt').forEach(o=>o.style.borderColor='transparent');
+  el.style.borderColor='#fff';
+  state.selectedColor = el.dataset.color;
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────
+const viewMeta = {
+  dashboard: {title:'Dashboard', meta:'', action:''},
+  decks: {title:'Decks', meta:'', action:'+ New deck', actionFn:'openModal("modal-deck")'},
+  study: {title:'Study Session', meta:'', action:''},
+  timer: {title:'Focus Timer', meta:'45-min cognitive session', action:''},
+  schedule: {title:'Review Schedule', meta:'', action:''},
+  loopholes: {title:'Memory Techniques', meta:'9 loopholes from cognitive science', action:''},
+};
+
+function showView(id, navEl) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  if(navEl) navEl.classList.add('active');
+
+  const meta = viewMeta[id] || {};
+  document.getElementById('tb-title').textContent = meta.title||id;
+  document.getElementById('tb-meta').textContent = meta.meta||'';
+  const btn = document.getElementById('topbar-action');
+  if(meta.action) {
+    btn.style.display='';btn.textContent=meta.action;
+    btn.onclick = new Function(meta.actionFn||'');
+  } else btn.style.display='none';
+
+  if(id==='dashboard') renderDashboard();
+  if(id==='decks') renderDecks();
+  if(id==='study') {
+    const queue = buildStudyQueue(null);
+    startStudy(queue, 'All decks');
+    document.getElementById('flashcard').closest('.flashcard-wrap').style.opacity='';
+  }
+  if(id==='timer') { renderPhaseList(); updateTimerDisplay(); }
+  if(id==='schedule') renderSchedule();
+  if(id==='loopholes') renderLoopholes();
+}
+
+function topbarAction() {}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+seedData();
+updateNav();
+renderDashboard();
+renderLoopholes();
+timerReset();
+</script>
+</body>
+</html>
